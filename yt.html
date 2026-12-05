@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>html,body{margin:0;padding:0;background:#000;height:100%;overflow:hidden}#p{position:absolute;top:0;left:0;width:100%;height:100%}</style>
+</head><body oncontextmenu="return false"><div id="p"></div>
+<script>
+// مشغّل يوتيوب للموقع: الإعدادات بتيجي في الـ hash، والكلام مع الصفحة بـ postMessage.
+var q={};location.hash.slice(1).split('&').forEach(function(kv){var a=kv.split('=');q[a[0]]=decodeURIComponent(a[1]||'');});
+var vid=(q.v||'').replace(/[^A-Za-z0-9_-]/g,''),ctl=q.c==='1'?1:0,start=parseInt(q.s||'0')||0,rate=parseFloat(q.r||'1')||1;
+var ORIGIN=location.origin;
+var player;
+function send(o){try{parent.postMessage(JSON.stringify(o),ORIGIN);}catch(e){}}
+window.addEventListener('message',function(e){
+  if(e.origin!==ORIGIN||typeof e.data!=='string')return;
+  try{(new Function(e.data))();}catch(err){}
+});
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player('p',{
+    host:'https://www.youtube-nocookie.com',
+    videoId:vid,width:'100%',height:'100%',
+    playerVars:{controls:ctl,start:start,disablekb:1,fs:0,rel:0,iv_load_policy:3,playsinline:1,autoplay:1,origin:ORIGIN,widget_referrer:location.href},
+    events:{
+      onReady:function(){send({t:'ready',d:player.getDuration()});player.setPlaybackRate(rate);player.mute&&0;player.playVideo();},
+      onStateChange:function(e){send({t:'state',s:e.data});},
+      onError:function(e){send({t:'error',c:e.data});}
+    }
+  });
+}
+setInterval(function(){if(player&&player.getCurrentTime){send({t:'tick',p:player.getCurrentTime(),d:player.getDuration()});}},500);
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body></html>
