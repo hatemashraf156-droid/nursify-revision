@@ -2,13 +2,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<style>html,body{margin:0;padding:0;background:#000;height:100%;overflow:hidden}#p{position:absolute;top:0;left:0;width:100%;height:100%}</style>
-</head><body oncontextmenu="return false"><div id="p"></div>
+<style>html,body{margin:0;padding:0;background:#000;height:100%;overflow:hidden}
+#w{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:0 0}
+#w.big{width:1920px;height:1080px}
+#p{width:100%;height:100%}</style>
+</head><body oncontextmenu="return false"><div id="w"><div id="p"></div></div>
 <script>
 // مشغّل يوتيوب للموقع: الإعدادات بتيجي في الـ hash، والكلام مع الصفحة بـ postMessage.
 var q={};location.hash.slice(1).split('&').forEach(function(kv){var a=kv.split('=');q[a[0]]=decodeURIComponent(a[1]||'');});
 var vid=(q.v||'').replace(/[^A-Za-z0-9_-]/g,''),ctl=q.c==='1'?1:0,start=parseInt(q.s||'0')||0,rate=parseFloat(q.r||'1')||1;
 var ORIGIN=location.origin;
+// يوتيوب بيختار الجودة على حسب حجم المشغّل، فبنعرضه بمقاس Full HD ونصغّره بالشكل بس
+var W0=document.getElementById('w');if(!ctl)W0.className='big';
+function fit(){if(!W0.classList.contains('big')){W0.style.transform='';return;}
+var W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080);
+W0.style.transform='translate('+((W-1920*k)/2)+'px,'+((H-1080*k)/2)+'px) scale('+k+')';}
+addEventListener('resize',fit);fit();
 var player;
 function send(o){try{parent.postMessage(JSON.stringify(o),ORIGIN);}catch(e){}}
 window.addEventListener('message',function(e){
